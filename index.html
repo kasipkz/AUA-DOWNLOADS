@@ -2,122 +2,342 @@
 <html lang="kk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>ҚАЛА RP 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>QAZAQ CITY - GTA СТИЛІНДЕГІ ОЙЫН</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0d141b;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none}
-#game{display:block;width:100vw;height:100dvh}
-.panel{position:fixed;background:#101820d9;border:1px solid #ffffff25;border-radius:12px;padding:8px 12px;font-size:12px;line-height:1.6;pointer-events:none}
-#info{top:calc(10px + env(safe-area-inset-top,0px));left:10px}#mode{top:calc(10px + env(safe-area-inset-top,0px));right:10px;text-align:right}
-#log{position:fixed;left:10px;bottom:calc(150px + env(safe-area-inset-bottom,0px));max-width:min(420px,80vw);font-size:13px;pointer-events:none}
-#log div{background:#101820cc;border-radius:10px;padding:5px 10px;margin-top:4px}
-#chatbox{position:fixed;left:10px;right:10px;bottom:calc(90px + env(safe-area-inset-bottom,0px));display:none;gap:6px;max-width:460px}
-#chatbox input{flex:1;padding:11px;border-radius:10px;border:1px solid #fff4;background:#101820;color:#fff;font-size:14px}
-#chatbox button,.b{border:1px solid #ffffff55;background:#101820c9;color:#fff;border-radius:12px;font-weight:800;touch-action:none}
-#toast{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%);background:#101820ee;padding:12px 18px;border-radius:14px;font-weight:700;opacity:0;transition:opacity .25s;text-align:center;max-width:85%;pointer-events:none}
-.controls{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 12px;pointer-events:none}
-.pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:5px;pointer-events:auto}
-.b:active{background:#e9a93d;color:#17202a}.pad .b{font-size:20px}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;pointer-events:auto}.acts .b{height:42px;min-width:92px;font-size:12px}
-#start{position:fixed;inset:0;background:linear-gradient(#08131bd0,#08131bf5);display:flex;align-items:center;justify-content:center;padding:22px;z-index:7}
-.sb{max-width:420px;width:100%;background:#15232ddd;border:1px solid #fff2;border-radius:22px;padding:24px;text-align:center}
-.sb h1{margin:0;color:#ffd36a;font-size:27px}.sb p{color:#d4dee7;line-height:1.5;font-size:13px}
-#play{background:#f3b847;color:#17202a;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:900;width:100%;margin-top:8px}#play:disabled{opacity:.5}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden;user-select:none}
+#game{position:fixed;inset:0}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+.top-left{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.6);padding:10px;border-radius:12px;border:1px solid gold}
+.top-left b{color:gold;font-size:20px}
+.top-right{position:absolute;top:10px;right:10px;text-align:right;background:rgba(0,0,0,.6);padding:10px;border-radius:12px}
+#timeLabel{font-size:22px;color:#FFD700;font-weight:bold}
+#fps{color:#00ff88;font-size:13px}
+#speedBox{position:absolute;bottom:110px;right:15px;text-align:center;background:rgba(0,0,0,.65);padding:12px 16px;border-radius:14px;border:2px solid #00c6ff}
+#speed{font-size:38px;font-weight:900;color:#fff}
+#moneyBox{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#00AFCA,#FFD700);color:#000;padding:8px 18px;border-radius:20px;font-weight:900;font-size:18px}
+#mission{position:absolute;top:65px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:10px 16px;border-radius:12px;text-align:center;max-width:92%}
+#mission b{color:#FFD700}
+#msg{position:absolute;top:130px;left:50%;transform:translateX(-50%);background:#FFD700;color:#000;padding:8px 16px;border-radius:10px;font-weight:bold;display:none;white-space:nowrap}
+#menu{position:fixed;inset:0;background:linear-gradient(180deg,#001f3f,#000);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+#menu h1{font-size:42px;color:gold;line-height:1.1}
+#menu h1 span{color:#00c6ff}
+#menu p{margin:12px 0;color:#ddd;line-height:1.5}
+.btn{background:gold;color:#000;border:none;padding:15px 30px;border-radius:12px;font-size:19px;font-weight:900;margin:6px;cursor:pointer;width:280px}
+.btn2{background:#00c6ff;color:#fff}
+.btn3{background:#222;color:#fff;border:1px solid #555}
+#chatBox{position:absolute;left:10px;bottom:110px;width:300px;max-width:70vw;background:rgba(0,0,0,.55);border-radius:12px;padding:8px;pointer-events:none}
+#chatMsgs{max-height:110px;overflow:hidden;font-size:13px;line-height:1.4}
+#chatInput{position:absolute;left:10px;bottom:75px;width:300px;max-width:70vw;display:none;pointer-events:auto}
+#chatInput input{width:100%;padding:10px;border-radius:10px;border:2px solid gold;background:#111;color:#fff;outline:none}
+#controls{position:absolute;bottom:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#joystick{width:110px;height:110px;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.4);border-radius:50%;position:relative;pointer-events:auto;touch-action:none}
+#stick{width:48px;height:48px;background:gold;border-radius:50%;position:absolute;left:31px;top:31px}
+.mbtn{width:62px;height:62px;border-radius:50%;border:none;font-size:22px;font-weight:900;pointer-events:auto;background:rgba(255,255,255,.2);color:#fff;border:2px solid #fff}
+.mbtn:active{background:gold;color:#000}
+#garage{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+.carCard{background:#1a1a1a;border:2px solid gold;border-radius:14px;padding:14px;margin:8px;width:300px}
+.carCard b{font-size:19px}
+@media(min-width:800px){#controls{display:none}}
 </style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<canvas id="game"></canvas>
-<div class="panel" id="info"><b style="color:#ffd36a">ҚАЛА RP 3D</b><br>💰 <span id="money">2 500</span> ₸</div>
-<div class="panel" id="mode"><span id="md">Жаяу</span><br><span id="spd">0</span> км/сағ</div>
-<div id="log"></div><div id="toast"></div>
-<div id="chatbox"><input id="ci" maxlength="120" placeholder="Хабарлама жаз..."><button id="cs" style="padding:0 16px">➤</button></div>
-<div class="controls">
- <div class="pad"><div></div><button class="b" data-key="up">▲</button><div></div><button class="b" data-key="left">◀</button><button class="b" data-key="down">▼</button><button class="b" data-key="right">▶</button></div>
- <div class="acts"><button class="b" data-key="run">🏃 ЖҮГІР</button><button class="b" data-key="brake">🛑 ТЕЖЕ</button><button class="b" id="bF">🚪 F</button><button class="b" id="bC">📷 Камера</button><button class="b" id="bT" style="grid-column:span 2">💬 ЧАТ</button></div>
+<div id="game"></div>
+<div id="hud">
+<div class="top-left"><b>🇰🇿 QAZAQ CITY</b><br><span id="playerName">Ойыншы: JIANG GE</span><br><span id="loc">Орналасу: Көкшетау орталығы</span></div>
+<div class="top-right"><div id="timeLabel">🕐 12:00 - Күндіз</div><div id="fps">FPS: 60</div><div id="weatherLabel">🌤️ Ауа райы: Ашық</div></div>
+<div id="moneyBox">💰 <span id="money">5000</span> ₸</div>
+<div id="mission"><b>🚕 ТАКСИ ТАПСЫРЫСЫ:</b> <span id="missionText">Сары нүктені тап, жолаушыны апар!</span><br><small>WASD - жүру | F - көлікке отыру/түсу | C - камера | Shift - жүгіру/нитро | Space - тежегіш | Enter - чат</small></div>
+<div id="msg"></div>
+<div id="chatBox"><b>💬 ЧАТ</b><div id="chatMsgs"><div><b>Жүйе:</b> Qazaq City-ге қош келдің, JIANG GE!</div></div></div>
+<div id="chatInput"><input id="chatField" placeholder="Хабарлама жаз... Enter басып жібер"></div>
+<div id="speedBox"><div id="speed">0</div><div>км/сағ</div><div id="gear">N</div></div>
+<div id="controls">
+<div id="joystick"><div id="stick"></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+<button class="mbtn" id="btnEnter">F</button>
+<button class="mbtn" id="btnCam">C</button>
+<button class="mbtn" id="btnBrake">🛑</button>
+<button class="mbtn" id="btnNitro" style="background:gold;color:#000">⚡</button>
+<button class="mbtn" id="btnGas" style="background:#00c853">▲</button>
 </div>
-<div id="start"><div class="sb"><h1>ҚАЛА RP 3D</h1>
- <p id="ms">Модельдер жүктелуде...</p>
- <p style="font-size:11px;color:#9fb1c1">W A S D — жүру/жүргізу · Shift — жүгіру · Space — тежегіш/дрифт · F — көлікке отыру/түсу · C — камера · Enter — чат</p>
- <button id="play" disabled>ОЙЫНДЫ БАСТАУ</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script>
-(()=>{
-// ===== БАПТАУ: модельдер файлдары мен бұру бұрышы =====
-const CFG={player:'models/player.glb',car:'models/car.glb',playerH:1.8,carLen:4.6,playerYaw:0,carYaw:0,name:'Ойыншы'};
-// Егер модель кері қарап тұрса, playerYaw/carYaw мәнін Math.PI (180°) етіп өзгертіңіз.
-const $=id=>document.getElementById(id),keys={},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
-const renderer=new THREE.WebGLRenderer({canvas:$('game'),antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
-const scene=new THREE.Scene(),sky=new THREE.Color(0xf0b98a);scene.background=sky;scene.fog=new THREE.Fog(sky,120,650);
-const cam=new THREE.PerspectiveCamera(60,1,.1,1500);
-function rs(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',rs);rs();
-scene.add(new THREE.HemisphereLight(0xffe2c2,0x5a5048,.9));
-const sun=new THREE.DirectionalLight(0xffd2a0,1.5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=sc.bottom=-50;sc.right=sc.top=50;sc.far=300;sun.shadow.bias=-.0004;scene.add(sun,sun.target);
-const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85,metalness:0},o||{}));
-function box(w,h,d,m,x,y,z,p){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(p||scene).add(o);return o}
+</div>
+</div>
 
-// ===== Қала =====
-const col=[],S=80,R=22;
-function plane(w,d,m,x,y,z){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);o.rotation.x=-Math.PI/2;o.position.set(x,y,z);o.receiveShadow=true;scene.add(o)}
-plane(1500,1500,M(0x343a40),0,0,0);
-const brick=M(0xa5624a),wm=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#8c8f94';g.fillRect(0,0,64,64);for(let i=0;i<2;i++)for(let j=0;j<2;j++){g.fillStyle=Math.random()>.4?'#ffd88a':'#5f7f9a';g.fillRect(8+i*32,8+j*32,16,18)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;return M(0xffffff,{map:t})})();
-const lc=document.createElement('canvas');lc.width=8;lc.height=64;{const g=lc.getContext('2d');g.fillStyle='#e8e8e8';g.fillRect(3,0,2,34)}
-const lt=new THREE.CanvasTexture(lc);lt.wrapS=lt.wrapT=THREE.RepeatWrapping;
-const gP=new THREE.CylinderGeometry(.18,.28,7,6),gL=new THREE.ConeGeometry(2.2,.6,7),mT=M(0x6b4a2e),mL=M(0x3f8a3a);
-for(let i=-5;i<=5;i++)for(let j=-5;j<=5;j++){const x=i*S,z=j*S;plane(S-R,S-R,brick,x,.04,z);
- if(i||j){const w=rnd(30,42),d=rnd(30,42),h=rnd(14,55),g=new THREE.BoxGeometry(w,h,d),uv=g.attributes.uv;for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k)*w/9,uv.getY(k)*h/9);
-  const o=new THREE.Mesh(g,wm);o.position.set(x,h/2,z);o.castShadow=o.receiveShadow=true;scene.add(o);col.push({x,z,hw:w/2,hd:d/2})}
- [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{if(Math.random()<.6){const px=x+a*(S-R)/2.1,pz=z+b*(S-R)/2.1,t=new THREE.Mesh(gP,mT);t.position.set(px,3.5,pz);t.castShadow=true;scene.add(t);for(let k=0;k<5;k++){const l=new THREE.Mesh(gL,mL);l.position.set(px+Math.cos(k*1.26)*1.2,7,pz+Math.sin(k*1.26)*1.2);l.rotation.z=Math.cos(k*1.26)*.5;l.rotation.x=Math.sin(k*1.26)*.5;scene.add(l)}col.push({x:px,z:pz,hw:.4,hd:.4})}})}
-function collide(p,r){let hit=false;for(const c of col){const dx=p.x-c.x,dz=p.z-c.z,px=c.hw+r-Math.abs(dx),pz=c.hd+r-Math.abs(dz);if(px>0&&pz>0){if(px<pz)p.x+=(dx<0?-1:1)*px;else p.z+=(dz<0?-1:1)*pz;hit=true}}
- p.x=clamp(p.x,-440,440);p.z=clamp(p.z,-440,440);return hit}
+<div id="menu">
+<h1>QAZAQ <span>CITY</span><br>🇰🇿 3D ОЙЫНЫ</h1>
+<p><b>GTA стиліндегі қазақ қаласы</b><br>Көлікпен бүкіл әлемді арала, такси айда, ақша тап, көлік сатып ал!</p>
+<button class="btn" onclick="startGame()">▶️ ОЙНАУДЫ БАСТАУ</button>
+<button class="btn btn2" onclick="openGarage()">🚗 ГАРАЖ / КӨЛІК САТЫП АЛУ</button>
+<button class="btn btn3" onclick="toggleLow()">📱 ТӨМЕН ГРАФИКА: <span id="lowLabel">ӨШІРУЛІ</span></button>
+<p style="font-size:13px;color:#aaa">WASD - жүру | F - көлік | C - камера | Enter - чат<br>Телефонда: джойстикпен ойнайсың</p>
+</div>
 
-// ===== Модельдерді жүктеу =====
-function fbPlayer(){const g=new THREE.Group(),sk=M(0xd8ad86),b=M(0x2f5d8a),l=M(0x2b2f3a);box(.4,.6,.22,b,0,1.25,0,g);box(.16,.85,.18,l,-.1,.45,0,g);box(.16,.85,.18,l,.1,.45,0,g);const h=new THREE.Mesh(new THREE.SphereGeometry(.12,14,12),sk);h.position.y=1.7;g.add(h);return g}
-function fbCar(){const g=new THREE.Group(),p=M(0x1c3a8a,{metalness:.6,roughness:.3});box(1.9,.6,4.4,p,0,.7,0,g);box(1.6,.5,2.2,M(0x101820,{metalness:.9,roughness:.1}),0,1.2,.2,g);[[-.9,-1.4],[.9,-1.4],[-.9,1.4],[.9,1.4]].forEach(([x,z])=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.28,18),M(0x111111));w.rotation.z=Math.PI/2;w.position.set(x,.36,z);g.add(w)});return g}
-function load(url,fit,yaw,fb){return new Promise(res=>{new THREE.GLTFLoader().load(url,gl=>{const o=gl.scene,b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3());o.scale.multiplyScalar(fit.h?fit.h/s.y:fit.len/Math.max(s.x,s.z));b.setFromObject(o);const c=b.getCenter(new THREE.Vector3());o.position.sub(new THREE.Vector3(c.x,b.min.y,c.z));
- const piv=new THREE.Group(),w=new THREE.Group();piv.add(o);piv.rotation.y=yaw;w.add(piv);w.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true}});res({g:w,clips:gl.animations,ok:1})},undefined,()=>{const g=new THREE.Group();g.add(fb());res({g,clips:[],ok:0})})})}
-const player={a:0,amp:0,ph:0},car={a:0,vx:0,vz:0};let inCar=false,camMode=0,camA=0,started=false,chatOpen=false,mixer,acts={},curAct;
-Promise.all([load(CFG.player,{h:CFG.playerH},CFG.playerYaw,fbPlayer),load(CFG.car,{len:CFG.carLen},CFG.carYaw,fbCar)]).then(([p,c])=>{
- player.g=p.g;car.g=c.g;scene.add(p.g,c.g);p.g.position.set(-8,0,-8);c.g.position.set(-4,0,-4);
- if(p.clips.length){mixer=new THREE.AnimationMixer(p.g);p.clips.forEach(k=>{const n=k.name.toLowerCase(),t=/run|sprint/.test(n)?'run':/walk/.test(n)?'walk':/idle|stand/.test(n)?'idle':null;if(t)acts[t]=mixer.clipAction(k)});(acts.idle||acts.walk)&&setAct(acts.idle?'idle':'walk')}
- $('ms').innerHTML=(p.ok?'✅ Кейіпкер моделі жүктелді':'⚠️ models/player.glb табылмады — уақытша үлгі')+'<br>'+(c.ok?'✅ Көлік моделі жүктелді':'⚠️ models/car.glb табылмады — уақытша үлгі');$('play').disabled=false});
-function setAct(n){const a=acts[n]||acts.walk||acts.idle;if(!a||a===curAct)return;a.reset().fadeIn(.25).play();if(curAct)curAct.fadeOut(.25);curAct=a}
+<div id="garage">
+<h2>🚗 ГАРАЖ - КӨЛІК САТЫП АЛУ</h2>
+<div class="carCard"><b>🚕 Лада - Такси</b><br>Бағасы: 5000 ₸<br><button class="btn" onclick="buyCar('Лада',5000,'#ffcc00')">САТЫП АЛУ</button></div>
+<div class="carCard"><b>🏎️ Спорткар - Qazaq GT</b><br>Бағасы: 25000 ₸ - Өте жылдам + Нитро<br><button class="btn" onclick="buyCar('Qazaq GT',25000,'#00c6ff')">САТЫП АЛУ</button></div>
+<div class="carCard"><b>🚙 Джип - Дала Батыры</b><br>Бағасы: 15000 ₸ - Жол талғамайды<br><button class="btn" onclick="buyCar('Дала Батыры',15000,'#2ecc71')">САТЫП АЛУ</button></div>
+<button class="btn btn3" onclick="closeGarage()">✖️ ЖАБУ</button>
+</div>
 
-// ===== Ойын =====
-function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,2200)}
-const near=()=>Math.hypot(player.g.position.x-car.g.position.x,player.g.position.z-car.g.position.z)<5;
-function enter(){if(inCar){inCar=false;car.vx=car.vz=0;const p=car.g.position,a=car.a;player.g.position.set(p.x-Math.cos(a)*2.6,0,p.z+Math.sin(a)*2.6);player.a=a;player.g.visible=true}else if(near()){inCar=true;player.g.visible=false;toast('Көлікте — алға!')}else toast('Көлікке жақында да F бас')}
-function say(t){const d=document.createElement('div');d.textContent=CFG.name+': '+t;$('log').appendChild(d);setTimeout(()=>d.remove(),12000);while($('log').children.length>6)$('log').firstChild.remove()}
-function chat(open){chatOpen=open;$('chatbox').style.display=open?'flex':'none';if(open){$('ci').value='';$('ci').focus();Object.keys(keys).forEach(k=>keys[k]=0)}else $('ci').blur()}
-function send(){const v=$('ci').value.trim();if(v)say(v);chat(false)}
-$('cs').onclick=send;
-function update(dt){
- const fw=(keys.up?1:0)-(keys.down?1:0),turn=(keys.left?1:0)-(keys.right?1:0);let sp=0;
- if(inCar){const p=car.g.position,fx=-Math.sin(car.a),fz=-Math.cos(car.a),rx=Math.cos(car.a),rz=-Math.sin(car.a);
-  let vf=car.vx*fx+car.vz*fz,vl=car.vx*rx+car.vz*rz;
-  if(keys.up&&vf<55)vf+=18*(1-Math.max(vf,0)/55)*dt+(vf<5?4*dt:0);if(keys.down)vf=Math.max(-12,vf-(vf>0?30:9)*dt);if(!keys.up&&!keys.down)vf-=vf*.3*dt;
-  if(keys.brake)vf-=Math.sign(vf)*Math.min(Math.abs(vf),32*dt);vl*=Math.exp(-(keys.brake?1.3:7)*dt);
-  car.vx=fx*vf+rx*vl;car.vz=fz*vf+rz*vl;car.a+=turn*2.3/(1+Math.abs(vf)/16)*(keys.brake?1.5:1)*dt*clamp(vf/4,-1,1);
-  p.x+=car.vx*dt;p.z+=car.vz*dt;if(collide(p,2.2)){car.vx*=.35;car.vz*=.35}car.g.rotation.y=car.a;sp=Math.hypot(car.vx,car.vz)}
- else{player.a+=turn*2.6*dt;const v=fw*(fw>0?(keys.run?6:2.6):1.5),p=player.g.position;p.x-=Math.sin(player.a)*v*dt;p.z-=Math.cos(player.a)*v*dt;collide(p,.4);player.g.rotation.y=player.a;
-  if(mixer){setAct(v>4?'run':Math.abs(v)>.1?'walk':'idle');mixer.update(dt)}else{player.ph+=Math.abs(v)*dt*2;player.g.position.y=Math.abs(Math.sin(player.ph))*.05*(v?1:0)}}
- const t=inCar?car:player,cp=t.g.position;camA+=Math.atan2(Math.sin(t.a-camA),Math.cos(t.a-camA))*(1-Math.exp(-(inCar?4:10)*dt));
- if(inCar&&camMode===2){cam.position.set(cp.x-Math.sin(car.a)*.2,1.3,cp.z-Math.cos(car.a)*.2);cam.lookAt(cp.x-Math.sin(car.a)*20,1.2,cp.z-Math.cos(car.a)*20)}
- else{const d=inCar?(camMode?15:8.5):3.2,h=inCar?(camMode?6:3):1.9,k=1-Math.exp(-(10+sp*.2)*dt);
-  cam.position.x+=(cp.x+Math.sin(camA)*d-cam.position.x)*k;cam.position.y+=(h-cam.position.y)*k;cam.position.z+=(cp.z+Math.cos(camA)*d-cam.position.z)*k;cam.lookAt(cp.x-Math.sin(camA)*4,inCar?1.2:1.5,cp.z-Math.cos(camA)*4)}
- sun.position.set(cp.x+60,70,cp.z+40);sun.target.position.copy(cp);
- $('md').textContent=inCar?'Көлікте':'Жаяу';$('spd').textContent=Math.round(sp*3.6)}
-let last=performance.now();function loop(n){requestAnimationFrame(loop);const dt=Math.min((n-last)/1000,.05);last=n;if(started)update(dt);renderer.render(scene,cam)}
-cam.position.set(-8,3,2);cam.lookAt(-6,1,-6);requestAnimationFrame(loop);
-document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=1});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=0))});
-const km={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right',' ':'brake',shift:'run'};
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(chatOpen){if(k==='enter')send();if(k==='escape')chat(false);return}if(km[k]){keys[km[k]]=1;if(k===' ')e.preventDefault()}if(!started)return;if(k==='f')enter();if(k==='c')camMode=(camMode+1)%3;if(k==='enter')chat(true)});
-addEventListener('keyup',e=>{const k=km[e.key.toLowerCase()];if(k)keys[k]=0});
-$('play').onclick=()=>{started=true;$('start').style.display='none';toast('Көлігіңе жақында да F бас!')};
-$('bF').onclick=enter;$('bC').onclick=()=>camMode=(camMode+1)%3;$('bT').onclick=()=>chat(!chatOpen);
-})();
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+// ============ CONFIG - ЖОҒАРҒЫ ЖАҚТАҒЫ БАЛТАУЛАР ============
+const CONFIG = {
+  playerHeight: 1.8, playerRotationY: Math.PI, playerScale: 1,
+  carLength: 4.6, carRotationY: 0, carScale: 1,
+  cityScale: 1, lowGraphics: false,
+  firebaseConfig: null // Мұнда Firebase конфигіңді қойсаң, нақты чат істейді
+};
+window.CONFIG = CONFIG;
+
+let scene, camera, renderer, composer, clock;
+let player, playerGroup, car, carGroup, mixer, playerAnims = {};
+let keys = {}, inCar = false, camMode = 0, money = 5000, speed = 0;
+let dayTime = 12, weather = 'Ашық', rainGroup, npcs = [], traffics = [];
+let joyX = 0, joyY = 0, gasTouch = false, brakeTouch = false, nitroTouch = false;
+let lowMode = false;
+let wheels = [], frontWheels = [];
+let taxiTarget, taxiMarker;
+let chatOpen = false;
+
+function showMsg(t){ const m=document.getElementById('msg'); m.innerText=t; m.style.display='block'; setTimeout(()=>m.style.display='none',2600); }
+function addChat(name,text){ const d=document.createElement('div'); d.innerHTML='<b>'+name+':</b> '+text; document.getElementById('chatMsgs').appendChild(d); while(document.getElementById('chatMsgs').children.length>6) document.getElementById('chatMsgs').removeChild(document.getElementById('chatMsgs').firstChild); }
+
+window.startGame = ()=>{ document.getElementById('menu').style.display='none'; init(); };
+window.openGarage = ()=>{ document.getElementById('garage').style.display='flex'; };
+window.closeGarage = ()=>{ document.getElementById('garage').style.display='none'; };
+window.buyCar = (name,price,color)=>{ if(money>=price){ money-=price; document.getElementById('money').innerText=money; if(carGroup) carGroup.traverse(o=>{if(o.isMesh) o.material.color.set(color)}); showMsg(name+' сатып алынды! 🎉'); closeGarage(); } else showMsg('Ақша жетпейді! Такси айдап ақша тап!'); };
+window.toggleLow = ()=>{ lowMode=!lowMode; document.getElementById('lowLabel').innerText=lowMode?'ҚОСУЛЫ':'ӨШІРУЛІ'; if(renderer){ renderer.setPixelRatio(lowMode?1:Math.min(devicePixelRatio,2)); } };
+
+function normalizeModel(obj, targetSize, rotY){
+  const box = new THREE.Box3().setFromObject(obj);
+  const size = box.getSize(new THREE.Vector3());
+  const maxDim = Math.max(size.x, size.y, size.z);
+  const s = targetSize / maxDim;
+  obj.scale.setScalar(s);
+  obj.rotation.y = rotY;
+  const box2 = new THREE.Box3().setFromObject(obj);
+  obj.position.y -= box2.min.y;
+  return obj;
+}
+function makeFallbackPlayer(){
+  const g = new THREE.Group();
+  const bodyMat = new THREE.MeshStandardMaterial({color:0x0066cc, roughness:0.6});
+  const skin = new THREE.MeshStandardMaterial({color:0xffcc99, roughness:0.7});
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.35,0.35,0.35), skin); head.position.y=1.55;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.55,0.7,0.3), bodyMat); body.position.y=1.0;
+  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.22,0.65,0.22), new THREE.MeshStandardMaterial({color:0x111111})); legL.position.set(-0.15,0.32,0);
+  const legR = legL.clone(); legR.position.x=0.15;
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.4,0.12,0.4), new THREE.MeshStandardMaterial({color:0xFFD700})); cap.position.y=1.78;
+  g.add(head,body,legL,legR,cap); g.traverse(o=>{if(o.isMesh) o.castShadow=true});
+  return g;
+}
+function makeFallbackCar(color=0xffcc00){
+  const g = new THREE.Group();
+  const bodyMat = new THREE.MeshStandardMaterial({color, metalness:0.8, roughness:0.25});
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.0,0.55,4.4), bodyMat); body.position.y=0.65;
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.7,0.55,2.2), new THREE.MeshStandardMaterial({color:0x111111, metalness:0.9, roughness:0.1})); cabin.position.y=1.15; cabin.position.z=-0.2;
+  const lightMat = new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xffffaa, emissiveIntensity:2});
+  const l1 = new THREE.Mesh(new THREE.BoxGeometry(0.4,0.15,0.1), lightMat); l1.position.set(-0.6,0.65,2.21);
+  const l2 = l1.clone(); l2.position.x=0.6;
+  g.add(body,cabin,l1,l2);
+  const wheelGeo = new THREE.CylinderGeometry(0.38,0.38,0.3,20); wheelGeo.rotateZ(Math.PI/2);
+  const wm = new THREE.MeshStandardMaterial({color:0x111111, roughness:0.9});
+  const positions = [[-1.0,0.38,1.45],[1.0,0.38,1.45],[-1.0,0.38,-1.45],[1.0,0.38,-1.45]];
+  positions.forEach((p,i)=>{ const w=new THREE.Mesh(wheelGeo,wm); w.position.set(...p); w.castShadow=true; g.add(w); wheels.push(w); if(i<2) frontWheels.push(w); });
+  g.traverse(o=>{if(o.isMesh) o.castShadow=true});
+  return g;
+}
+function makeBuilding(w,h,d,color,x,z){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshStandardMaterial({color, roughness:0.85}));
+  m.position.set(x,h/2,z); m.castShadow=true; m.receiveShadow=true; scene.add(m);
+  for(let i=0;i<Math.floor(h/4);i++) for(let j=0;j<3;j++){ const win=new THREE.Mesh(new THREE.PlaneGeometry(1,1.2), new THREE.MeshStandardMaterial({color:0x99ccff, emissive:0x223344})); win.position.set(x-w/2+1+j*2, 2+i*4, z+d/2+0.05); scene.add(win); }
+  return m;
+}
+function makeTree(x,z){ const t=new THREE.Group(); const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.3,2,8), new THREE.MeshStandardMaterial({color:0x6b4423})); trunk.position.y=1; const leaves=new THREE.Mesh(new THREE.SphereGeometry(1.5,10,10), new THREE.MeshStandardMaterial({color:0x228B22})); leaves.position.y=3; t.add(trunk,leaves); t.position.set(x,0,z); t.traverse(o=>{if(o.isMesh) o.castShadow=true}); scene.add(t); }
+function makeLamp(x,z){ const g=new THREE.Group(); const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.12,5,8), new THREE.MeshStandardMaterial({color:0x333333})); pole.position.y=2.5; const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.35,10,10), new THREE.MeshStandardMaterial({color:0xffffaa, emissive:0xffff00, emissiveIntensity:2})); bulb.position.y=5.1; const light=new THREE.PointLight(0xffcc66, 8, 18); light.position.y=5; g.add(pole,bulb,light); g.position.set(x,0,z); scene.add(g); }
+function makeRoad(){
+  const roadMat = new THREE.MeshStandardMaterial({color:0x222222, roughness:0.35, metalness:0.1});
+  const sideMat = new THREE.MeshStandardMaterial({color:0x888888, roughness:0.9});
+  for(let i=-4;i<=4;i++){ const r=new THREE.Mesh(new THREE.BoxGeometry(8,0.1,180), roadMat); r.position.set(i*18,0.05,0); r.receiveShadow=true; scene.add(r); const s1=new THREE.Mesh(new THREE.BoxGeometry(3,0.15,180), sideMat); s1.position.set(i*18-6,0.07,0); scene.add(s1); const s2=s1.clone(); s2.position.x=i*18+6; scene.add(s2); }
+  for(let i=-4;i<=4;i++){ const r=new THREE.Mesh(new THREE.BoxGeometry(180,0.1,8), roadMat); r.position.set(0,0.05,i*18); r.receiveShadow=true; scene.add(r); }
+  // Жол белгілері
+  for(let x=-72;x<=72;x+=18){ const line=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.02,3), new THREE.MeshStandardMaterial({color:0xffffff})); line.position.set(x,0.12,0); scene.add(line); }
+}
+
+function init(){
+  clock = new THREE.Clock();
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x87CEEB); scene.fog = new THREE.Fog(0x87CEEB, 60, 220);
+  camera = new THREE.PerspectiveCamera(70, innerWidth/innerHeight, 0.1, 1000); camera.position.set(0,3,8);
+  renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.outputColorSpace = THREE.SRGBColorSpace;
+  document.getElementById('game').appendChild(renderer.domElement);
+
+  const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(40,60,30); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.camera.left=-80; sun.shadow.camera.right=80; sun.shadow.camera.top=80; sun.shadow.camera.bottom=-80; scene.add(sun); scene.userData.sun=sun;
+  scene.add(new THREE.AmbientLight(0x88aaff, 0.5));
+  const hemi = new THREE.HemisphereLight(0x87CEEB, 0x333333, 0.7); scene.add(hemi);
+
+  // HDRI аспан - табылмаса қарапайым аспан
+  try{
+    new RGBELoader().load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloppenheim_06_puresky_1k.hdr', (tex)=>{ tex.mapping=THREE.EquirectangularReflectionMapping; scene.environment=tex; scene.background=tex; }, undefined, ()=>{});
+  }catch(e){}
+
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene,camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight), 0.35, 0.6, 0.85);
+  composer.addPass(bloom); composer.addPass(new OutputPass());
+
+  makeRoad();
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400,400), new THREE.MeshStandardMaterial({color:0x3a7d44, roughness:1})); ground.rotation.x=-Math.PI/2; ground.position.y=-0.02; ground.receiveShadow=true; scene.add(ground);
+  // Қала
+  const colors=[0x8B4513,0x2F4F4F,0x6A5ACD,0xB22222,0x4682B4,0xD2691E];
+  for(let i=0;i<28;i++){ const x=(Math.random()-0.5)*160; const z=(Math.random()-0.5)*160; if(Math.abs(x)<10||Math.abs(z)<10) continue; makeBuilding(10+Math.random()*8, 12+Math.random()*28, 10+Math.random()*8, colors[i%colors.length], x, z); }
+  for(let i=0;i<22;i++) makeTree((Math.random()-0.5)*150, (Math.random()-0.5)*150);
+  for(let i=-3;i<=3;i++){ makeLamp(i*18-9, -9); makeLamp(i*18+9, 9); }
+  // Пальмалар
+  for(let i=0;i<10;i++){ const t=new THREE.Group(); const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.25,4,8), new THREE.MeshStandardMaterial({color:0x8B4513})); trunk.position.y=2; t.add(trunk); for(let j=0;j<6;j++){ const leaf=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.1,2.5), new THREE.MeshStandardMaterial({color:0x2ecc71})); leaf.position.y=4; leaf.rotation.y=j*1; leaf.rotation.z=0.4; t.add(leaf);} t.position.set((Math.random()-0.5)*120,0,(Math.random()-0.5)*120); scene.add(t); }
+
+  // Ойыншы
+  playerGroup = new THREE.Group(); scene.add(playerGroup);
+  const loader = new GLTFLoader();
+  loader.load('models/player.glb', (gltf)=>{ player = normalizeModel(gltf.scene, CONFIG.playerHeight, CONFIG.playerRotationY); playerGroup.add(player); if(gltf.animations.length){ mixer=new THREE.AnimationMixer(player); gltf.animations.forEach(a=>{ playerAnims[a.name.toLowerCase()]=mixer.clipAction(a); }); if(playerAnims['idle']) playerAnims['idle'].play(); } }, undefined, ()=>{ player = makeFallbackPlayer(); playerGroup.add(player); });
+  playerGroup.position.set(0,0,5);
+
+  // Көлік
+  carGroup = new THREE.Group(); scene.add(carGroup);
+  loader.load('models/car.glb', (gltf)=>{ car = normalizeModel(gltf.scene, CONFIG.carLength, CONFIG.carRotationY); carGroup.add(car); }, undefined, ()=>{ car = makeFallbackCar(); carGroup.add(car); });
+  carGroup.position.set(4,0,8); carGroup.rotation.y=0.5;
+
+  // Қала моделі - бар болса жүкте
+  loader.load('models/city.glb', (gltf)=>{ const city=normalizeModel(gltf.scene, 180, 0); city.position.y=0; scene.add(city); }, undefined, ()=>{});
+
+  // NPC адамдар
+  for(let i=0;i<14;i++){ const npc=makeFallbackPlayer(); npc.position.set((Math.random()-0.5)*100,0,(Math.random()-0.5)*100); npc.children[1].material=new THREE.MeshStandardMaterial({color:Math.random()*0xffffff}); scene.add(npc); npcs.push({obj:npc, dir:Math.random()*Math.PI*2, speed:0.5+Math.random()}); }
+  // Трафик көліктері
+  for(let i=0;i<8;i++){ const tc=makeFallbackCar([0xff0000,0x00ff00,0x0000ff,0xffffff][i%4]); tc.position.set(-60+i*15,0,(i%2?18:-18)); scene.add(tc); traffics.push({obj:tc, speed:6+Math.random()*4, dir: i%2?1:-1}); }
+
+  // Такси нүктесі
+  taxiMarker = new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,0.2,20), new THREE.MeshStandardMaterial({color:0xFFD700, emissive:0xFFD700, emissiveIntensity:0.8})); taxiMarker.position.set(18,0.3,18); scene.add(taxiMarker);
+  const taxiPerson = makeFallbackPlayer(); taxiPerson.position.set(18,0,18); scene.add(taxiPerson); taxiTarget=taxiPerson;
+
+  // Жауын
+  rainGroup = new THREE.Group(); const rainGeo=new THREE.BufferGeometry(); const pos=new Float32Array(800*3); for(let i=0;i<800;i++){ pos[i*3]=(Math.random()-0.5)*100; pos[i*3+1]=Math.random()*30; pos[i*3+2]=(Math.random()-0.5)*100; } rainGeo.setAttribute('position', new THREE.BufferAttribute(pos,3)); const rainMat=new THREE.PointsMaterial({color:0x99ccff, size:0.15, transparent:true, opacity:0.7}); rainGroup.add(new THREE.Points(rainGeo, rainMat)); rainGroup.visible=false; scene.add(rainGroup);
+
+  addEventListener('keydown', onKeyDown); addEventListener('keyup', e=>keys[e.code]=false);
+  addEventListener('resize', ()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); composer.setSize(innerWidth,innerHeight); });
+  setupTouch();
+  animate();
+}
+
+function onKeyDown(e){
+  keys[e.code]=true;
+  if(e.code==='Enter'){ e.preventDefault(); if(!chatOpen){ chatOpen=true; document.getElementById('chatInput').style.display='block'; document.getElementById('chatField').focus(); } else { const v=document.getElementById('chatField').value.trim(); if(v){ addChat('JIANG GE', v); document.getElementById('chatField').value=''; } chatOpen=false; document.getElementById('chatInput').style.display='none'; } return; }
+  if(chatOpen) return;
+  if(e.code==='KeyF') toggleCar();
+  if(e.code==='KeyC'){ camMode=(camMode+1)%3; showMsg(['Камера: Артынан','Камера: Алыстан','Камера: Көлік ішінен'][camMode]); }
+  if(e.code==='KeyG'){ openGarage(); }
+}
+function toggleCar(){
+  if(!inCar){ if(playerGroup.position.distanceTo(carGroup.position)<4){ inCar=true; playerGroup.visible=false; showMsg('Көлікке отырдың! 🚗 Газды бас!'); } else showMsg('Көлікке жақында! F басып отыр'); }
+  else { inCar=false; playerGroup.visible=true; playerGroup.position.copy(carGroup.position).add(new THREE.Vector3(2,0,1)); showMsg('Көліктен түстің!'); }
+}
+function setupTouch(){
+  const joy=document.getElementById('joystick'), stick=document.getElementById('stick');
+  let dragging=false;
+  joy.addEventListener('touchstart', e=>{dragging=true;}, {passive:true});
+  joy.addEventListener('touchmove', e=>{ if(!dragging) return; const r=joy.getBoundingClientRect(); const t=e.touches[0]; joyX=((t.clientX-r.left)-55)/55; joyY=((t.clientY-r.top)-55)/55; joyX=Math.max(-1,Math.min(1,joyX)); joyY=Math.max(-1,Math.min(1,joyY)); stick.style.left=(31+joyX*28)+'px'; stick.style.top=(31+joyY*28)+'px'; }, {passive:true});
+  joy.addEventListener('touchend', ()=>{ dragging=false; joyX=0; joyY=0; stick.style.left='31px'; stick.style.top='31px'; });
+  const bind=(id,fn)=>{ const el=document.getElementById(id); el.addEventListener('touchstart', e=>{e.preventDefault(); fn(true);}, {passive:false}); el.addEventListener('touchend', ()=>fn(false)); };
+  bind('btnGas', v=>gasTouch=v); bind('btnBrake', v=>brakeTouch=v); bind('btnNitro', v=>nitroTouch=v);
+  document.getElementById('btnEnter').addEventListener('click', toggleCar);
+  document.getElementById('btnCam').addEventListener('click', ()=>{ camMode=(camMode+1)%3; });
+}
+
+let fpsFrames=0, fpsTime=0;
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),0.05);
+  fpsFrames++; fpsTime+=dt; if(fpsTime>=0.5){ document.getElementById('fps').innerText='FPS: '+Math.round(fpsFrames/fpsTime)+' | '+ (lowMode?'Төмен графика':'Жоғары графика'); fpsFrames=0; fpsTime=0; }
+  if(!scene) return;
+  // Күн/түн циклі
+  dayTime+=dt*0.08; if(dayTime>=24) dayTime=0;
+  const isNight = dayTime>19 || dayTime<6;
+  const sunAngle = (dayTime/24)*Math.PI*2;
+  if(scene.userData.sun){ scene.userData.sun.intensity = isNight?0.2:2.2; scene.userData.sun.position.set(Math.cos(sunAngle)*60, Math.sin(sunAngle)*60, 30); }
+  scene.background = new THREE.Color(isNight?0x0a0a2a: dayTime>17?0xff8c42:0x87CEEB);
+  document.getElementById('timeLabel').innerText='🕐 '+String(Math.floor(dayTime)).padStart(2,'0')+':'+String(Math.floor((dayTime%1)*60)).padStart(2,'0')+' - '+(isNight?'Түн':'Күндіз');
+  // Ауа райы - әр 40 секундта ауысады
+  if(Math.random()<0.0005){ weather = weather==='Ашық'?'Жауын':'Ашық'; rainGroup.visible = weather==='Жауын'; document.getElementById('weatherLabel').innerText = weather==='Жауын'?'🌧️ Ауа райы: Жауын - Жол тайғақ!':'🌤️ Ауа райы: Ашық'; }
+  if(rainGroup.visible) rainGroup.rotation.y+=dt*0.5;
+
+  const forward = (keys['KeyW']||keys['ArrowUp']||gasTouch||joyY<-0.3?1:0) - (keys['KeyS']||keys['ArrowDown']||joyY>0.3?1:0);
+  const side = (keys['KeyA']||keys['ArrowLeft']||joyX<-0.3?1:0) - (keys['KeyD']||keys['ArrowRight']||joyX>0.3?1:0);
+  const running = keys['ShiftLeft']||keys['ShiftRight']||nitroTouch;
+
+  if(!inCar){
+    const sp = running?7:3.5;
+    if(forward||side){
+      const dir = new THREE.Vector3(-side,0,-forward).normalize();
+      playerGroup.position.addScaledVector(dir, sp*dt);
+      const targetRot = Math.atan2(dir.x, dir.z);
+      let diff = targetRot - playerGroup.rotation.y; if(diff>Math.PI) diff-=Math.PI*2; if(diff<-Math.PI) diff+=Math.PI*2;
+      playerGroup.rotation.y += diff * Math.min(1, dt*10);
+      if(mixer){ const anim = running?'run':'walk'; if(playerAnims[anim] && !playerAnims[anim].isRunning()){ Object.values(playerAnims).forEach(a=>a.stop()); playerAnims[anim].play(); } }
+      playerGroup.position.x=Math.max(-90,Math.min(90,playerGroup.position.x)); playerGroup.position.z=Math.max(-90,Math.min(90,playerGroup.position.z));
+    } else if(mixer && playerAnims['idle'] && !playerAnims['idle'].isRunning()){ Object.values(playerAnims).forEach(a=>a.stop()); playerAnims['idle'].play(); }
+    if(mixer) mixer.update(dt);
+    // Такси тапсырысы
+    if(taxiMarker && playerGroup.position.distanceTo(taxiMarker.position)<2.5 && !inCar){ money+=800; document.getElementById('money').innerText=money; taxiMarker.position.set((Math.random()-0.5)*120,0.3,(Math.random()-0.5)*120); taxiTarget.position.copy(taxiMarker.position); showMsg('🚕 Жолаушы жеткізілді! +800 ₸'); addChat('Жолаушы','Рахмет, батыр! 🙏'); document.getElementById('missionText').innerText='Жаңа жолаушыны тап!'; }
+    // Камера - кейіпкердің артында
+    const camTarget = playerGroup.position.clone().add(new THREE.Vector3(0,1.6,0));
+    const camPos = camTarget.clone().add(new THREE.Vector3(Math.sin(playerGroup.rotation.y)*5, 2.5, Math.cos(playerGroup.rotation.y)*5));
+    camera.position.lerp(camPos, 0.12); camera.lookAt(camTarget);
+  } else {
+    // Көлік физикасы
+    const accel = running?28:16;
+    const maxSpeed = running?42:28;
+    if(forward>0) speed+=accel*dt; if(forward<0) speed-=12*dt;
+    if(brakeTouch||keys['Space']) speed*=Math.pow(0.05,dt);
+    if(!forward) speed*=Math.pow(0.4,dt);
+    speed=Math.max(-10,Math.min(maxSpeed,speed));
+    if(Math.abs(speed)>0.5){ carGroup.rotation.y += side * dt * (speed>0?1:-1) * 0.9 * Math.min(1,Math.abs(speed)/10); }
+    const fwd = new THREE.Vector3(Math.sin(carGroup.rotation.y),0,Math.cos(carGroup.rotation.y));
+    carGroup.position.addScaledVector(fwd, speed*dt);
+    carGroup.position.x=Math.max(-90,Math.min(90,carGroup.position.x)); carGroup.position.z=Math.max(-90,Math.min(90,carGroup.position.z));
+    // Дрифт - бұрылғанда кішкене сырғанау
+    if(running && Math.abs(side)>0 && Math.abs(speed)>18){ carGroup.rotation.z = side*0.06; } else carGroup.rotation.z*=0.9;
+    wheels.forEach(w=>{ w.rotation.x += speed*dt*2; });
+    frontWheels.forEach(w=>{ w.rotation.y = side*0.4; });
+    document.getElementById('speed').innerText=Math.abs(Math.round(speed*3.6));
+    document.getElementById('gear').innerText= speed>0?'D': speed<0?'R':'N';
+    // Такси көлікпен
+    if(taxiMarker && carGroup.position.distanceTo(taxiMarker.position)<3){ money+=1200; document.getElementById('money').innerText=money; taxiMarker.position.set((Math.random()-0.5)*120,0.3,(Math.random()-0.5)*120); taxiTarget.position.copy(taxiMarker.position); showMsg('🚕 Такси! +1200 ₸ - Жаңа көлік сатып алуға болады!'); }
+    // Камера режимдері
+    if(camMode===0){ const p=carGroup.position.clone().add(new THREE.Vector3(Math.sin(carGroup.rotation.y)*-7,3.2,Math.cos(carGroup.rotation.y)*-7)); camera.position.lerp(p,0.15); camera.lookAt(carGroup.position.clone().add(new THREE.Vector3(0,1.5,0))); }
+    else if(camMode===1){ const p=carGroup.position.clone().add(new THREE.Vector3(Math.sin(carGroup.rotation.y)*-14,7,Math.cos(carGroup.rotation.y)*-14)); camera.position.lerp(p,0.08); camera.lookAt(carGroup.position); }
+    else { camera.position.copy(carGroup.position).add(new THREE.Vector3(0,1.4,0.5)); camera.rotation.set(0,carGroup.rotation.y,0); }
+  }
+  // NPC қозғалысы
+  npcs.forEach(n=>{ n.obj.position.x+=Math.cos(n.dir)*n.speed*dt; n.obj.position.z+=Math.sin(n.dir)*n.speed*dt; if(Math.random()<0.002) n.dir=Math.random()*Math.PI*2; if(n.obj.position.x>90||n.obj.position.x<-90) n.dir=Math.PI-n.dir; if(n.obj.position.z>90||n.obj.position.z<-90) n.dir=-n.dir; });
+  traffics.forEach(t=>{ t.obj.position.x+=t.dir*t.speed*dt; if(t.obj.position.x>85) t.obj.position.x=-85; if(t.obj.position.x<-85) t.obj.position.x=85; });
+  if(taxiMarker) taxiMarker.rotation.y+=dt*2;
+  composer.render();
+}
 </script>
 </body>
 </html>
