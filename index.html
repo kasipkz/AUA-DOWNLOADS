@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ҚАЛА LIFE — Қазақша ойын</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none}
+#game{display:block;width:100vw;height:100dvh;background:#28333a}
+.hud{position:fixed;inset:0;pointer-events:none}
+.top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.panel{background:#101820d9;border:1px solid #ffffff25;border-radius:13px;padding:9px 12px;box-shadow:0 5px 18px #0005}
+.brand{font-weight:900;letter-spacing:1px;color:#ffd36a;font-size:14px}.sub{font-size:10px;color:#cbd5df;margin-top:2px}
+.stats{font-size:12px;line-height:1.7;text-align:right}
+#mission{position:absolute;top:78px;left:12px;max-width:230px;font-size:12px}
+#toast{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);background:#101820e8;padding:12px 18px;border-radius:14px;font-weight:700;opacity:0;transition:opacity .2s;text-align:center;max-width:85%}
+#chat{position:absolute;bottom:145px;left:12px;background:#101820d9;border-radius:12px;padding:7px 11px;font-size:12px;max-width:75%;display:none}
+.controls{position:fixed;bottom:14px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 14px;pointer-events:none}
+.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px;pointer-events:auto}
+.ctrl{border:1px solid #ffffff55;background:#101820c9;color:white;border-radius:13px;font-size:19px;font-weight:800;box-shadow:0 4px 12px #0005;touch-action:none}
+.ctrl:active{background:#e9a93d;color:#17202a}
+.actions{display:flex;flex-direction:column;gap:8px;align-items:end;pointer-events:auto}
+.action{min-width:92px;height:44px;font-size:12px;background:#e8a83b;color:#17202a;border:0;border-radius:13px;font-weight:900;padding:0 12px}
+.action.secondary{background:#14212edb;color:#fff;border:1px solid #ffffff55}
+#start{position:fixed;inset:0;background:linear-gradient(#08131bc9,#08131be8),radial-gradient(ellipse at center,#496273,#101820);display:flex;align-items:center;justify-content:center;padding:22px;z-index:5}
+.startbox{max-width:390px;width:100%;background:#15232ddd;border:1px solid #ffffff2b;border-radius:22px;padding:25px;text-align:center;box-shadow:0 20px 70px #0009}
+.startbox h1{margin:0;color:#ffd36a;font-size:30px}.startbox p{color:#d4dee7;line-height:1.5;font-size:14px}
+#play{background:#f3b847;color:#17202a;border:0;border-radius:14px;padding:14px 28px;font-size:16px;font-weight:900;width:100%;margin-top:8px}
+.hint{font-size:11px!important;color:#9fb1c1!important}
+@media(min-width:700px){.pad{grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px)}.ctrl{font-size:23px}.action{height:50px;min-width:115px;font-size:14px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div class="hud">
+ <div class="top">
+  <div class="panel"><div class="brand">ҚАЛА LIFE</div><div class="sub">Қазақша ашық әлем</div></div>
+  <div class="panel stats">💰 <span id="money">2 500</span> ₸<br>🚗 <span id="mode">Жаяу</span></div>
+ </div>
+ <div id="mission" class="panel">🎯 Мақсат: көлігіңе жақындап, «Көлікке отыр» батырмасын бас.</div>
+ <div id="chat">💬 Қала тұрғыны: Сәлем! Қалаға қош келдің!</div>
+ <div id="toast"></div>
+</div>
+<div class="controls">
+ <div class="pad">
+  <div></div><button class="ctrl" data-key="up">▲</button><div></div>
+  <button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="down">▼</button><button class="ctrl" data-key="right">▶</button>
+ </div>
+ <div class="actions">
+  <button class="action" id="enter">КӨЛІККЕ ОТЫР</button>
+  <button class="action secondary" id="chatbtn">💬 Сөйлесу</button>
+  <button class="action secondary" id="exit">ТҮСУ</button>
+ </div>
+</div>
+<div id="start"><div class="startbox">
+ <h1>ҚАЛА LIFE</h1>
+ <p>Өзіңнің қалаңда еркін жүр, көлігіңе отыр, көшелерді арала және қала тұрғындарымен қазақша сөйлес.</p>
+ <p class="hint">Басқару: экрандағы бағыт батырмалары немесе пернетақтадағы W A S D / жебелер.</p>
+ <button id="play">ОЙЫНДЫ БАСТАУ</button>
+</div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W=0,H=0,dpr=1,started=false,inCar=false,money=2500;
+const keys={up:false,down:false,left:false,right:false};
+const player={x:0,y:0,a:0};
+const car={x:0,y:0,a:0,speed:0};
+const buildings=[];
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function worldInit(){player.x=0;player.y=130;car.x=90;car.y=40;car.a=0;for(let y=-700;y<900;y+=230){buildings.push({x:-330,y,w:190,h:155,c:'#58636a'},{x:220,y:y+80,w:190,h:145,c:'#4c5a62'})}}
+worldInit();
+function camera(){return inCar?{x:car.x,y:car.y}:{x:player.x,y:player.y}}
+function project(x,y){let c=camera();return {x:W/2+(x-c.x),y:H/2+(y-c.y)}}
+function rectWorld(x,y,w,h,color){let p=project(x,y);ctx.fillStyle=color;ctx.fillRect(p.x,p.y,w,h)}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ // city ground
+ ctx.fillStyle='#9b8d79';ctx.fillRect(0,0,W,H);
+ // sidewalks and road
+ let c=camera(),offset=(((-c.y)%500)+500)%500;
+ ctx.fillStyle='#b7a58b';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#343c42';ctx.fillRect(W*.22,0,W*.56,H);
+ ctx.fillStyle='#5b6265';ctx.fillRect(W*.22,0,8,H);ctx.fillRect(W*.78-8,0,8,H);
+ ctx.fillStyle='#e6d9b8';for(let y=-40+offset;y<H;y+=70)ctx.fillRect(W*.5-3,y,6,32);
+ // paving blocks
+ ctx.strokeStyle='#806f60';ctx.lineWidth=1;for(let y=-40+offset;y<H;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W*.22,y);ctx.moveTo(W*.78,y);ctx.lineTo(W,y);ctx.stroke()}
+ // buildings and shop fronts on sidewalks
+ for(let i=-3;i<5;i++){let y=((i*230-c.y)%H+H)%H-80;
+  ctx.fillStyle='#66737a';ctx.fillRect(10,y, W*.18,145);ctx.fillStyle='#28343b';ctx.fillRect(22,y+25,W*.15,78);
+  ctx.fillStyle='#7e8585';ctx.fillRect(W*.81,y+15,W*.17,130);ctx.fillStyle='#25343b';ctx.fillRect(W*.83,y+40,W*.13,85);
+  ctx.fillStyle='#e9c36c';ctx.font='bold 12px sans-serif';ctx.fillText(i%2===0?'ДҮКЕН':'КАФЕ',28,y+17);
+ }
+ // benches, palms
+ for(let i=-2;i<5;i++){let y=((i*260-c.y*.9)%H+H)%H;ctx.fillStyle='#6d4934';ctx.fillRect(W*.12,y,58,9);ctx.fillRect(W*.12+5,y+9,5,13);ctx.fillRect(W*.12+48,y+9,5,13);
+  ctx.fillStyle='#795c42';ctx.fillRect(W*.87,y+5,6,24);ctx.fillStyle='#3b754d';ctx.beginPath();ctx.arc(W*.87+3,y,20,0,Math.PI*2);ctx.fill();}
+ // car and player
+ let cp=project(car.x,car.y);drawCar(cp.x,cp.y,car.a);
+ let pp=project(player.x,player.y);if(!inCar)drawPerson(pp.x,pp.y,player.a);
+ // NPC
+ let np=project(-95, -110);drawPerson(np.x,np.y,0,'#e8c99b');
+ // overhead labels
+ ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+ let label=project(car.x,car.y-44);ctx.fillText('МЕНІҢ КӨЛІГІМ',label.x,label.y);
+ ctx.textAlign='left';
+ // speed
+ if(inCar){ctx.fillStyle='#101820d9';roundRect(W-112,H-92,98,60,12);ctx.fillStyle='#ffd36a';ctx.font='bold 22px sans-serif';ctx.fillText(Math.abs(Math.round(car.speed*12))+' км/сағ',W-103,H-55)}
+ requestAnimationFrame(draw);
+}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function drawCar(x,y,a){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.shadowColor='#0008';ctx.shadowBlur=12;ctx.fillStyle='#123b80';ctx.beginPath();ctx.roundRect(-34,-62,68,124,13);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#1b2b3d';ctx.beginPath();ctx.roundRect(-27,-39,54,39,7);ctx.fill();ctx.fillStyle='#9ab9ca';ctx.fillRect(-25,-35,50,28);ctx.fillStyle='#17212b';ctx.fillRect(-30,-52,9,25);ctx.fillRect(21,-52,9,25);ctx.fillRect(-30,31,9,24);ctx.fillRect(21,31,9,24);ctx.fillStyle='#ef4242';ctx.fillRect(-25,52,15,5);ctx.fillRect(10,52,15,5);ctx.fillStyle='#f5e5ad';ctx.fillRect(-24,-61,15,5);ctx.fillRect(9,-61,15,5);ctx.restore()}
+function drawPerson(x,y,a,color='#e8ecef'){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle='#111820';ctx.beginPath();ctx.ellipse(0,7,10,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(-8,-15,16,26,5);ctx.fill();ctx.fillStyle='#d8ad86';ctx.beginPath();ctx.arc(0,-22,7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#263a55';ctx.fillRect(-7,9,5,12);ctx.fillRect(2,9,5,12);ctx.restore()}
+function toast(t){let el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,1900)}
+function nearCar(){return Math.hypot(player.x-car.x,player.y-car.y)<115}
+function update(){
+ if(!started)return;
+ if(inCar){
+  if(keys.up)car.speed=Math.min(car.speed+.12,7);else if(keys.down)car.speed=Math.max(car.speed-.15,-3);else car.speed*=.96;
+  if(keys.left)car.a-=.045*(car.speed>=0?1:-1);if(keys.right)car.a+=.045*(car.speed>=0?1:-1);
+  car.x+=Math.sin(car.a)*car.speed;car.y-=Math.cos(car.a)*car.speed;
+ }else{
+  let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);
+  if(dx||dy){let l=Math.hypot(dx,dy);dx/=l;dy/=l;player.x+=dx*3.2;player.y+=dy*3.2;player.a=Math.atan2(dx,-dy)}
+ }
+ document.getElementById('money').textContent=money.toLocaleString('kk-KZ');
+ document.getElementById('mode').textContent=inCar?'Көлікте':'Жаяу';
+ document.getElementById('enter').style.display=(!inCar&&nearCar())?'block':'none';
+ document.getElementById('exit').style.display=inCar?'block':'none';
+ requestAnimationFrame(update);
+}
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+addEventListener('keydown',e=>{let map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key])keys[map[e.key]]=true});
+addEventListener('keyup',e=>{let map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key])keys[map[e.key]]=false});
+document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none';toast('Қош келдің! Көлігіңе жақында.');update();draw()};
+document.getElementById('enter').onclick=()=>{if(nearCar()&&!inCar){inCar=true;car.speed=0;toast('Көлікке отырдың! Жолға шық!')}else toast('Алдымен көлікке жақында!')};
+document.getElementById('exit').onclick=()=>{if(inCar){inCar=false;player.x=car.x+55;player.y=car.y;toast('Көліктен түстің.')}}; 
+document.getElementById('chatbtn').onclick=()=>{let c=document.getElementById('chat');c.style.display=c.style.display==='block'?'none':'block';c.textContent='💬 Қала тұрғыны: Сәлем! Қалаға қош келдің! Жолың болсын!';};
+})();
+</script>
+</body></html>
